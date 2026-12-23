@@ -1,0 +1,10 @@
+numpy
+opencv-python
+scikit-learn
+scikit-image
+pillow
+matplotlib
+joblib
+pandas
+# optionnel (CNN) :
+torch
