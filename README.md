@@ -33,9 +33,9 @@ s'il y a 4 caractères) et n'affiche un X que si le modèle le reconnaît.
 | Jeu de test | SVM | RF | CNN |
 |---|---|---|---|
 | `data/real_test` (39 photos, déjà examinées pendant la mise au point) | 27 (69 %) | 24 (62 %) | 28 (72 %) |
-| `data/real_test2` (54 photos nouvelles, programme inchangé) | 30 (56 %) | 27 (50 %) | 31 (57 %) |
+| `data/real_test2` (80 photos nouvelles, programme inchangé) | 47 (59 %) | 44 (55 %) | 48 (60 %) |
 
-Le second jeu est la mesure la plus fiable. Pour la refaire :
+Le second jeu est la mesure la plus fiable. Il contient quelques plaques très proches (7 wagons `33/1203` de la même série). Pour la refaire :
 `python evaluate_real.py --folder data/real_test2 --train-folder data/real --out results/real2`
 
 ## Limites connues / pistes
