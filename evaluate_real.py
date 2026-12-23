@@ -2,6 +2,7 @@
 Usage : python evaluate_real.py [--folder data/real_test] [--out results/real]
 Noms des fichiers : ADR_UN_xxx.jpg (ex. X886_1831_photo01.jpg)."""
 import argparse, hashlib, json, os, sys
+from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -39,12 +40,16 @@ for f in os.listdir(fail_dir):                       # images du lancement préc
     if f.startswith("echec_"):
         os.remove(os.path.join(fail_dir, f))
 
+def _load(p):
+    img = read_image(p[0])
+    return img, None if img is None else process(img)
+
 rows, ytrue, ypred = [], [], {k: [] for k in P}
-for f, adr, un in photos:
-    img = read_image(f)
+with ThreadPoolExecutor(4) as ex:                    # recherche et découpage de plusieurs photos à la fois
+    results = list(ex.map(_load, photos))
+for (f, adr, un), (img, res) in zip(photos, results):
     if img is None:
         print("image illisible, ignorée :", f); continue
-    res = process(img)
     row = {"photo": os.path.basename(f), "ADR réel": adr, "ONU réel": un, "détectée": res is not None,
            "segmentée": False}
     lines = res[2] if res else [[], []]
