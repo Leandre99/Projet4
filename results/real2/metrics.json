@@ -1,0 +1,36 @@
+{
+ "photos": 54,
+ "caractères évalués": 277,
+ "modèles": {
+  "SVM": {
+   "détection": 1.0,
+   "segmentation": 0.7407,
+   "code ADR exact": 0.6667,
+   "plaque complète exacte": 0.5556,
+   "acc. caractère": 0.7978,
+   "precision": 0.7271,
+   "recall": 0.817,
+   "f1": 0.7451
+  },
+  "RF": {
+   "détection": 1.0,
+   "segmentation": 0.7407,
+   "code ADR exact": 0.6481,
+   "plaque complète exacte": 0.5,
+   "acc. caractère": 0.8087,
+   "precision": 0.789,
+   "recall": 0.8254,
+   "f1": 0.7854
+  },
+  "CNN": {
+   "détection": 1.0,
+   "segmentation": 0.7407,
+   "code ADR exact": 0.7037,
+   "plaque complète exacte": 0.5741,
+   "acc. caractère": 0.8087,
+   "precision": 0.7347,
+   "recall": 0.8221,
+   "f1": 0.7619
+  }
+ }
+}

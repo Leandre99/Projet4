@@ -29,6 +29,15 @@ Un X en tête du code (« ne pas utiliser d'eau ») peut toucher le bord de la p
 relit la plaque retenue pour ne pas l'oublier. `read_plate` applique la norme (X seulement en tête, obligatoire
 s'il y a 4 caractères) et n'affiche un X que si le modèle le reconnaît.
 
+## Résultats sur de vraies photos (plaque complète exacte)
+| Jeu de test | SVM | RF | CNN |
+|---|---|---|---|
+| `data/real_test` (39 photos, déjà examinées pendant la mise au point) | 27 (69 %) | 24 (62 %) | 28 (72 %) |
+| `data/real_test2` (54 photos nouvelles, programme inchangé) | 30 (56 %) | 27 (50 %) | 31 (57 %) |
+
+Le second jeu est la mesure la plus fiable. Pour la refaire :
+`python evaluate_real.py --folder data/real_test2 --train-folder data/real --out results/real2`
+
 ## Limites connues / pistes
 - Jeu de test réel petit (39 photos, une seule plaque avec X) et déjà examiné : prévoir de nouvelles photos.
 - « détection » = une zone a été trouvée, pas forcément la bonne plaque.
@@ -37,4 +46,4 @@ s'il y a 4 caractères) et n'affiche un X que si le modèle le reconnaît.
 
 ## Crédits photos
 Les vraies photos viennent de Wikimedia Commons (certaines réduites à 1920 px). Auteur, licence et lien de chaque
-photo : `data/etiquettes_wikimedia.csv` et `data/sources_wikimedia.csv`.
+photo : `data/etiquettes_wikimedia.csv`, `data/sources_wikimedia.csv` et `data/etiquettes_test2.csv`.
