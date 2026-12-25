@@ -1,5 +1,5 @@
 """Recherche de la plaque : zones candidates (couleur orange, cadre noir) puis tri par un classifieur « plaque / pas plaque »
-(HOG + couleur, régression logistique) appris par train_detector.py."""
+(HOG + couleur, petit réseau à une couche cachée de 64 neurones) appris par train_detector.py."""
 import os
 import cv2, numpy as np
 

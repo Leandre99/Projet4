@@ -13,13 +13,14 @@ ombres, plusieurs binarisations, composantes connexes) → classification (HOG+S
     python robustness.py 150 # test de bout en bout par perturbation -> results/robustness.csv
     python app.py photo.jpg --model svm      (ou --webcam)
 
-## Base de données personnelle (à faire par vous – exigé par le sujet)
-Prenez/collectez des photos réelles (≥ 150, angles, lumière, saleté), nommées `ADR_UN_xxx.jpg`
-(ex. `X886_1831_a.jpg`), et répartissez-les :
-- `data/real/` (~70 %) : ajoutées à l'entraînement à chaque lancement de `train.py` / `train_cnn.py` ;
-- `data/real_test/` (~30 %) : évaluation uniquement. Ne mettez pas le même camion dans les deux dossiers.
+## Base de données
+205 vraies photos de plaques (Wikimedia Commons), avec le code de chaque plaque :
+- `data/real/` (86 photos) : ajoutées à l'entraînement à chaque lancement de `train.py` / `train_cnn.py` ;
+- `data/real_test/` (39 photos) : premier test ;
+- `data/real_test2/` (80 photos) : test final.
 
-Puis :
+Pour ajouter des photos, les nommer `ADR_ONU_xxx.jpg` (ex. `X886_1831_a.jpg`) et les placer dans `data/real/`
+(entraînement) ou `data/real_test/` (test), sans mettre le même véhicule dans les deux dossiers. Puis :
 
     python train.py && python train_cnn.py
     python evaluate_real.py      # -> results/real/ : metrics.json, details.csv, matrices, photos en échec
