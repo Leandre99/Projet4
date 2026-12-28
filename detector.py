@@ -1,5 +1,3 @@
-"""Recherche de la plaque : zones candidates (couleur orange, cadre noir) puis tri par un classifieur « plaque / pas plaque »
-(HOG + couleur, petit réseau à une couche cachée de 64 neurones) appris par train_detector.py."""
 import os
 import cv2, numpy as np
 
@@ -8,7 +6,6 @@ MIN_SIDE = 14                          # hauteur minimale d'une plaque (pixels) 
 VW, VH = 64, 48                        # vignette examinée par le classifieur (plaque + petite marge)
 
 def _hog(V):
-    """HOG de vignettes grises (n, VH, VW) : cellules 8x8, 9 orientations, blocs 2x2 normalisés -> (n, 1260)."""
     V = V.astype(np.float32); n = len(V)
     gx, gy = np.zeros_like(V), np.zeros_like(V)
     gx[:, :, 1:-1] = V[:, :, 2:] - V[:, :, :-2]; gy[:, 1:-1] = V[:, 2:] - V[:, :-2]
@@ -35,7 +32,6 @@ def _contours(mask, close=1, open_=0):
     return cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]
 
 def _quads(contours):
-    """Quadrilatères des contours en forme de plaque ; une demi-plaque (une seule ligne) est complétée vers le haut et le bas."""
     out = []
     for c in contours:
         if len(c) < 4:
@@ -60,7 +56,6 @@ def _quads(contours):
     return out
 
 def candidates(img):
-    """Toutes les zones possibles, sans doublons : tableau (n, 4, 2)."""
     H, W = img.shape[:2]
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     std, red, pale = (cv2.inRange(hsv, a, b) for a, b in (((3, 110, 50), (25, 255, 255)), ((0, 90, 70), (18, 255, 255)),
@@ -82,7 +77,6 @@ def candidates(img):
     return Q[np.sort(np.unique(key, axis=0, return_index=True)[1])]
 
 def feats(img, quads):
-    """Descripteurs des zones : HOG + couleur (a, b de Lab et saturation) sur la zone un peu élargie."""
     m = .06
     dst = np.float32([[VW * m, VH * m], [VW * (1 - m), VH * m], [VW * (1 - m), VH * (1 - m)], [VW * m, VH * (1 - m)]])
     pyr = [img]

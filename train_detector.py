@@ -1,6 +1,3 @@
-"""Entraîne le classifieur « plaque / pas plaque » de detector.py -> models/plate.npz
-Données : images Roboflow « ADR plates » (data/roboflow/, non fournies), vraies photos de data/real/, plaques générées.
-Usage : python train_detector.py [--controle]   (--controle : garde le jeu « validation » pour mesurer, n'écrit rien)"""
 import csv, os, sys
 import cv2, numpy as np, torch
 from common import TRAIN, sample_plate
@@ -14,7 +11,6 @@ def iou(Q, b):
     return i / ((z - a).prod(1) + (b[2] - b[0]) * (b[3] - b[1]) - i)
 
 def zones(job):
-    """Descripteurs des zones d'une image : (bonnes, mauvaises, recouvrement et rang utiles au contrôle)."""
     kind, src, box = job
     if kind == "gen":
         d = {}; img = sample_plate(src, TRAIN, d)[0]; quad = d["quad"]; box = [*quad.min(0), *quad.max(0)]

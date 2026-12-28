@@ -1,14 +1,13 @@
-"""Briques communes : génération de plaques synthétiques, détection, segmentation, descripteurs."""
 import os, random
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from skimage.feature import hog
 from detector import best_zones
 
-CLASSES = list("0123456789X")          # caractères présents sur une plaque ADR / ONU
+CLASSES = list("0123456789X")
 C2I = {c: i for i, c in enumerate(CLASSES)}
-IMG = 28                               # taille des imagettes de caractères
-PW, PH = 400, 300                      # taille de la plaque redressée (ratio 4:3)
+IMG = 28
+PW, PH = 400, 300
 
 _FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
           "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
@@ -24,7 +23,7 @@ def _font(path, size):
         f.set_variation_by_name("Bold")
     return f
 
-# ---------------------------------------------------------------- perturbations
+# perturbations
 BASE  = dict(rot=5, persp=0.02, blur=0.0, gain=(1.0, 1.0), shade=0.0, dirt=0, noise=0.0)
 TRAIN = dict(rot=15, persp=0.08, blur=2.0, gain=(0.5, 1.3), shade=0.3, dirt=3, noise=6.0, width=(60, 300))
 CONDITIONS = {
@@ -38,7 +37,7 @@ CONDITIONS = {
     "tout combiné":        dict(rot=20, persp=0.12, blur=3.0, gain=(0.4, 1.4), shade=0.4, dirt=6, noise=12.0),
 }
 
-# ---------------------------------------------------------------- génération synthétique
+# génération synthétique
 def random_codes(r):
     if r.random() < 0.35:
         adr = "X" + "".join(r.choice("0123456789") for _ in range(3))
@@ -77,16 +76,15 @@ def _dirt(plate, n, r):
     return out
 
 def make_scene(plate, r, p, H=480, W=640, info=None):
-    """info : dictionnaire facultatif, reçoit le quadrilatère réel de la plaque."""
     nr = np.random.default_rng(r.randrange(2 ** 32))
-    def _col():                                           # fond bleuté/gris/vert : jamais orange
+    def _col():
         b = nr.integers(30, 200)
         return np.array([b + nr.integers(0, 50), b + nr.integers(-20, 30), b - nr.integers(0, 30)], float)
     c1, c2 = _col(), _col()
     g = np.linspace(0, 1, W)[None, :, None]
     bg = (c1 * (1 - g) + c2 * g) * np.ones((H, 1, 1)) + nr.normal(0, 8, (H, W, 3))
     bg = np.clip(bg, 0, 255).astype(np.uint8)
-    for _ in range(r.randint(2, 6)):                       # distracteurs non orange
+    for _ in range(r.randint(2, 6)):
         col = r.choice([(200, 200, 200), (160, 90, 30), (60, 120, 60), (240, 240, 240), (90, 90, 90)])
         x, y = r.randint(0, W - 40), r.randint(0, H - 40)
         cv2.rectangle(bg, (x, y), (x + r.randint(30, 200), y + r.randint(30, 150)), col, -1)
@@ -123,9 +121,8 @@ def sample_plate(seed, p, info=None):
     adr, un = random_codes(r)
     return make_scene(render_plate(adr, un, r), r, p, info=info), adr, un
 
-# ---------------------------------------------------------------- redressement et choix de la plaque
+# redressement et choix de la plaque
 def _warp(img, q):
-    """Plaque redressée PWxPH ; réduction préalable si la plaque est très grande (évite le crénelage)."""
     f = np.linalg.norm(q[1] - q[0]) / PW
     if f > 2:
         img = cv2.resize(img, None, fx=1 / f, fy=1 / f, interpolation=cv2.INTER_AREA); q = q / f
@@ -133,15 +130,14 @@ def _warp(img, q):
     return cv2.warpPerspective(img, cv2.getPerspectiveTransform(np.float32(q), dst), (PW, PH), flags=cv2.INTER_CUBIC,
                                borderMode=cv2.BORDER_REPLICATE)
 
-N_OK = ((2, 3, 4), (4,))                               # caractères attendus : ligne ADR, ligne ONU
+N_OK = ((2, 3, 4), (4,))
 
 def _line_score(boxes, ok):
-    """Note de 0 à 1 d'une ligne : nombre attendu, même hauteur, alignés, assez grands, ni trop fins ni trop larges."""
     if not boxes:
         return 0.0
     x, y, w, h = np.array(boxes, float).T
     m, c = h.mean(), y + h / 2
-    if len(boxes) > 2:                                 # ligne un peu penchée : on retire la pente
+    if len(boxes) > 2:
         dx = x - x.mean()
         c = c - dx * (dx @ c) / max(dx @ dx, 1)
     s = (1.0 if len(boxes) in ok else .3) * min(1.0, m / (.24 * PH))
@@ -153,7 +149,6 @@ def _line_score(boxes, ok):
     return s
 
 def _plausibility(lines):
-    """Note de 0 à 1 des deux lignes ; les caractères ont à peu près la même hauteur en haut et en bas."""
     s = sum(.5 * _line_score([b for _, b in l], ok) for l, ok in zip(lines, N_OK))
     if all(lines):
         h = [np.median([b[3] for _, b in l]) for l in lines]
@@ -161,16 +156,14 @@ def _plausibility(lines):
     return s
 
 def find_plate(img, zones=None):
-    """Retourne (plaque redressée, quadrilatère, lignes de caractères) ou None. Parmi les meilleures zones
-    du détecteur, garde celle dont le contenu ressemble le plus à deux lignes de caractères."""
     best, bs = None, .1
     for p, q in best_zones(img) if zones is None else zones:
-        if p <= bs:                                    # ne peut plus battre la meilleure
+        if p <= bs:
             break
         warp = _warp(img, q)
         lines = segment_plate(warp)
         good = _plausibility(lines)
-        if good < .9 and p > .5:                       # lecture incomplète : cadrage un peu plus large ou plus serré
+        if good < .9 and p > .5:
             for f in (1.1, .93):
                 q2 = q.mean(0) + f * (q - q.mean(0))
                 w2 = _warp(img, q2); l2 = segment_plate(w2); g2 = _plausibility(l2)
@@ -179,7 +172,7 @@ def find_plate(img, zones=None):
         s = p * (.2 + .8 * good)
         if s > bs:
             best, bs = (warp, q, lines), s
-        if good > .95:                                 # deux lignes parfaites : inutile de chercher plus loin
+        if good > .95:
             break
     return best
 
@@ -188,7 +181,7 @@ def detect_plate(img):
     r = find_plate(img)
     return None if r is None else r[:2]
 
-# ---------------------------------------------------------------- segmentation des caractères
+# segmentation des caractères
 def _norm_char(bw):
     h, w = bw.shape
     s = int(max(h, w) * 1.3)
@@ -197,8 +190,6 @@ def _norm_char(bw):
     return cv2.resize(sq, (IMG, IMG), interpolation=cv2.INTER_AREA)
 
 def _boxes(sub, edge=False):
-    """Boîtes des caractères d'une ligne binarisée, avec séparation des caractères collés.
-    edge=True : garde aussi un caractère qui touche le bord gauche ou droit (assez large pour ne pas être le cadre)."""
     lh, lw = sub.shape
     n, lab, st, _ = cv2.connectedComponentsWithStats(sub, connectivity=8)
     out = []
@@ -213,7 +204,7 @@ def _boxes(sub, edge=False):
         if k > 4:
             continue
         cuts = [0]
-        if k > 1:                                      # coupe aux creux de la projection verticale
+        if k > 1:
             prof = (comp > 0).sum(0)
             for c in range(1, k):
                 m, d = c * w // k, max(2, w // (5 * k))
@@ -231,8 +222,6 @@ def _boxes(sub, edge=False):
     return sorted(out, key=lambda o: o[1][0])
 
 def _extends(new, old):
-    """Vrai si `new` = les caractères de `old`, inchangés, précédés à gauche d'un ou plusieurs autres
-    de même taille, alignés et régulièrement espacés (le X en tête peut toucher le bord de la plaque)."""
     k = len(new) - len(old)
     if k < 1 or not 3 <= len(new) <= 4 or not old:
         return False
@@ -243,28 +232,23 @@ def _extends(new, old):
     return bool(np.ptp(h) <= .15 * h.mean() and np.ptp(y + h / 2) <= .15 * h.mean() and gap.max() <= 1.4 * gap.min())
 
 def _flatten(ch):
-    """Ramène le fond orange à 255 partout : supprime ombres et dégradés, garde les traits sombres."""
     bg = cv2.GaussianBlur(cv2.morphologyEx(ch, cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8)), (0, 0), 8)
     return np.clip(ch * (255.0 / np.maximum(bg, 1)), 0, 255).astype(np.uint8)
 
 def _no_rules(b):
-    """Efface les longs traits droits (cadre, séparateur, charnière d'une plaque pliante) d'une ligne binarisée."""
     h, w = b.shape
     v = cv2.morphologyEx(cv2.dilate(b, np.ones((1, 3), np.uint8)), cv2.MORPH_OPEN, np.ones((int(.93 * h), 1), np.uint8))
     r = cv2.morphologyEx(cv2.dilate(b, np.ones((3, 1), np.uint8)), cv2.MORPH_OPEN, np.ones((1, int(.35 * w)), np.uint8))
     return cv2.bitwise_and(b, cv2.bitwise_not(cv2.bitwise_or(v, r)))
 
 def segment_plate(warp):
-    """Retourne [ligne1, ligne2], chaque ligne = liste de (imagette 28x28, bbox) triée de gauche à droite.
-    Chaque ligne est binarisée de plusieurs façons ; parmi les lectures les plus plausibles, on garde le nombre
-    de caractères le plus souvent trouvé. Ligne ADR : un X collé au bord est ajouté s'il prolonge bien la ligne."""
     gray = cv2.GaussianBlur(cv2.cvtColor(warp, cv2.COLOR_BGR2GRAY), (3, 3), 0)
-    red = cv2.GaussianBlur(warp[:, :, 2], (3, 3), 0)   # l'orange y est clair et le noir sombre : meilleur contraste
+    red = cv2.GaussianBlur(warp[:, :, 2], (3, 3), 0)
     fred, fgray = _flatten(red), _flatten(gray)
     H, W = gray.shape
     o, _ = cv2.threshold(fgray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     dark = (fgray[int(.35 * H):int(.65 * H), int(.1 * W):int(.9 * W)] <= o).mean(1)
-    s0 = s1 = int(np.argmax(dark))                     # trait séparateur : rangées sombres d'un seul tenant
+    s0 = s1 = int(np.argmax(dark))
     if dark[s0] > .5:
         lim = max(.45, .7 * dark[s0])
         while s0 > 0 and dark[s0 - 1] > lim:
@@ -302,20 +286,18 @@ def segment_plate(warp):
     return lines
 
 def process(img, side=1600):
-    """Photo -> (plaque redressée, quadrilatère, lignes) ou None. La plaque est cherchée sur une copie réduite
-    (plus rapide), puis lue à la résolution d'origine."""
     k = min(1.0, side / max(img.shape[:2]))
     small = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else img
     return find_plate(img, [(p, q / k) for p, q in best_zones(small)])
 
-# ---------------------------------------------------------------- descripteurs classiques
+# descripteurs classiques
 def hog_feat(c):
     return hog(c, orientations=9, pixels_per_cell=(7, 7), cells_per_block=(2, 2))
 
 def hog_batch(X):
     return np.array([hog_feat(x) for x in X])
 
-# ---------------------------------------------------------------- interprétation du code ADR
+# interprétation du code ADR
 _DANGERS = {"2": "émanation de gaz", "3": "inflammabilité (liquide ou gaz)", "4": "inflammabilité (solide)",
             "5": "comburant / peroxyde organique", "6": "toxicité ou risque d'infection",
             "7": "radioactivité", "8": "corrosivité", "9": "risque de réaction violente spontanée",

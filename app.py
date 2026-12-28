@@ -1,4 +1,3 @@
-"""Prototype : python app.py photo.jpg [--model svm|rf|cnn]   |   python app.py --webcam"""
 import sys, argparse, os, numpy as np, cv2
 from common import *
 from models import load_predictors, read_plate

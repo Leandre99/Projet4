@@ -1,4 +1,3 @@
-"""Entraîne SVM et Random Forest sur HOG ; évalue (Accuracy/Precision/Recall/F1, matrice de confusion)."""
 import json, sys, time, joblib, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -31,5 +30,5 @@ def main():
         print(n.upper(), {k: round(v, 4) for k, v in res[n.upper()].items()})
     json.dump(res, open("results/metrics_ml.json", "w"), indent=1)
 
-if __name__ == "__main__":      # indispensable sous Windows : les processus parallèles relisent ce fichier
+if __name__ == "__main__":
     main()

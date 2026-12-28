@@ -1,4 +1,3 @@
-"""Test de bout en bout (photo -> code) sous différentes perturbations. Usage : python robustness.py [nombre de plaques]"""
 import sys, pandas as pd
 from common import CONDITIONS
 from dataset import _pool, _synth

@@ -1,4 +1,3 @@
-"""CNN (PyTorch) sur imagettes 28x28. Nécessite : pip install torch"""
 import json, sys, time, numpy as np, torch, torch.nn as nn, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -36,5 +35,5 @@ def main():
     ax.set_title("Matrice de confusion - CNN"); fig.savefig("results/confusion_cnn.png", dpi=110)
     print(res["CNN"])
 
-if __name__ == "__main__":      # indispensable sous Windows : les processus parallèles relisent ce fichier
+if __name__ == "__main__":
     main()

@@ -1,6 +1,3 @@
-"""Évaluation de bout en bout sur de VRAIES photos, jamais vues à l'entraînement.
-Usage : python evaluate_real.py [--folder data/real_test] [--out results/real]
-Noms des fichiers : ADR_UN_xxx.jpg (ex. X886_1831_photo01.jpg)."""
 import argparse, hashlib, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np, pandas as pd, matplotlib
@@ -25,7 +22,6 @@ for f in bad:
 if not photos:
     sys.exit(f"Aucune photo valide dans {a.folder}. Ajoutez des fichiers nommés ADR_UN_xxx.jpg (ex. X886_1831_photo01.jpg).")
 
-# Une photo présente aussi à l'entraînement fausserait les résultats (seules les copies exactes sont repérées)
 md5 = lambda f: hashlib.md5(open(f, "rb").read()).hexdigest()
 seen = {md5(f) for f, _, _ in list_real(a.train_folder)[0]}
 dup = [f for f, _, _ in photos if md5(f) in seen]
