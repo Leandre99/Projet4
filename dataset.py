@@ -116,7 +116,7 @@ def get_chars(name, n, seed0, p, subset=("entrainement", "validation")):
         os.makedirs("data", exist_ok=True)
         np.savez_compressed(path, X=X, y=y)
     if name == "train":
-        ref = SVC(kernel="rbf", C=10, gamma="scale").fit(hog_batch(X), y)       # contrôle, synthétique seul
+        ref = SVC(kernel="rbf", C=10, gamma="scale").fit(hog_batch(X), y)
         check = lambda c: ref.predict(hog_batch(c))
         R = [build_real(check=check)]
         rob = list_roboflow(subset, 3)
@@ -124,7 +124,7 @@ def get_chars(name, n, seed0, p, subset=("entrainement", "validation")):
             R.append(build_real("data/roboflow", check, [("data/roboflow/" + r["fichier"], r["ADR"], r["ONU"], r["box"]) for r in rob]))
         rX, ry = np.concatenate([a for a, _ in R]), np.concatenate([b for _, b in R])
         if len(rX):
-            rng = np.random.default_rng(0)             # 0, 1, 2, 3 dominent (30/1202, 33/1203) : on limite chaque chiffre
+            rng = np.random.default_rng(0)             
             i = np.concatenate([rng.permutation(np.where(ry == c)[0])[:PER_CLASS] for c in range(len(CLASSES))])
             rX, ry = augment(rX[i], ry[i], 7)
             X, y = np.concatenate([X, rX]), np.concatenate([y, ry])

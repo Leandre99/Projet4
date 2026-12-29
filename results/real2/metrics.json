@@ -1,36 +1,36 @@
 {
- "photos": 80,
- "caractères évalués": 440,
+ "photos": 134,
+ "caractères évalués": 774,
  "modèles": {
   "SVM": {
-   "détection": 0.9375,
-   "segmentation": 0.8875,
-   "code ADR exact": 0.8,
-   "plaque complète exacte": 0.7375,
-   "acc. caractère": 0.9295,
-   "precision": 0.8793,
-   "recall": 0.9132,
-   "f1": 0.8919
+   "détection": 0.9776,
+   "segmentation": 0.9403,
+   "code ADR exact": 0.8358,
+   "plaque complète exacte": 0.7612,
+   "acc. caractère": 0.9199,
+   "precision": 0.8734,
+   "recall": 0.8855,
+   "f1": 0.8777
   },
   "RF": {
-   "détection": 0.9375,
-   "segmentation": 0.8875,
-   "code ADR exact": 0.8,
-   "plaque complète exacte": 0.725,
-   "acc. caractère": 0.9295,
-   "precision": 0.8964,
-   "recall": 0.9163,
-   "f1": 0.9023
+   "détection": 0.9776,
+   "segmentation": 0.9403,
+   "code ADR exact": 0.8582,
+   "plaque complète exacte": 0.7761,
+   "acc. caractère": 0.9199,
+   "precision": 0.8715,
+   "recall": 0.8955,
+   "f1": 0.8819
   },
   "CNN": {
-   "détection": 0.9375,
-   "segmentation": 0.8875,
-   "code ADR exact": 0.8,
-   "plaque complète exacte": 0.75,
-   "acc. caractère": 0.9386,
-   "precision": 0.8952,
-   "recall": 0.9299,
-   "f1": 0.9086
+   "détection": 0.9776,
+   "segmentation": 0.9403,
+   "code ADR exact": 0.8657,
+   "plaque complète exacte": 0.7985,
+   "acc. caractère": 0.9315,
+   "precision": 0.8823,
+   "recall": 0.9107,
+   "f1": 0.8941
   }
  }
 }

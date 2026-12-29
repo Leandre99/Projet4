@@ -21,12 +21,12 @@ Les modèles entraînés sont déjà dans le dossier models. Pour refaire l'entr
     python evaluate_real.py
     python robustness.py 150
 
-La base contient 205 vraies photos trouvées sur Wikimedia Commons : 86 pour l'entraînement (data/real), 39 pour un premier test (data/real_test) et 80 pour le test final (data/real_test2). Le nom de chaque photo donne le code de la plaque, par exemple 33_1203_n005.jpg. On a aussi généré des plaques, parce que certains caractères comme le X sont rares.
+La base contient 86 vraies photos pour l'entraînement (data/real), 39 pour un premier test (data/real_test) et 134 pour le test final (data/real_test2). Elles viennent de Wikimedia Commons, sauf 46 photos du test final qui viennent de Roboflow. Le nom de chaque photo donne le code de la plaque, par exemple 33_1203_n005.jpg. On a aussi généré des plaques, parce que certains caractères comme le X sont rares.
 
-L'entraînement utilise en plus les images du jeu "ADR plates" de Roboflow. Elles sont trop lourdes pour être mises ici. Pour refaire le même entraînement, il faut les télécharger au format COCO et les mettre dans data/roboflow. Le script train_detector.py, qui entraîne la recherche de la plaque, en a besoin.
+L'entraînement utilise en plus les images du jeu "ADR plates" de Roboflow et 108 photos de deux autres jeux. Elles sont trop lourdes pour être mises ici. Pour refaire le même entraînement, il faut les télécharger au format COCO et les mettre dans data/roboflow (les 108 photos dans data/roboflow/nouveau). Le script train_detector.py, qui entraîne la recherche de la plaque, en a besoin.
 
-Sur les 80 photos du test final, le CNN lit 60 plaques en entier (75 %), le SVM 59 et Random Forest 58. Sur les 39 autres, c'est 32 pour le CNN, 30 pour Random Forest et 29 pour le SVM.
+Sur les 134 photos du test final, le CNN lit 107 plaques en entier (80 %), Random Forest 104 et le SVM 102. Sur les 39 autres, c'est 33 pour le CNN, 29 pour Random Forest et 28 pour le SVM.
 
 Le programme a encore du mal avec les plaques très petites, floues ou très penchées. Une seule vraie plaque de test contient un X, il faudrait donc plus de photos de ce type.
 
-Les auteurs, licences et liens des photos sont dans data/etiquettes_wikimedia.csv, data/sources_wikimedia.csv et data/etiquettes_test2.csv. Le jeu "ADR plates" est de adam-herold (Roboflow Universe, licence CC BY 4.0).
+Les auteurs, licences et liens des photos sont dans data/etiquettes_wikimedia.csv, data/sources_wikimedia.csv et data/etiquettes_test2.csv. Les jeux Roboflow sont "ADR plates" (adam-herold), "ADR tankers detection" (masters-thesis-yolo-model) et "ADR labels and license plates detection" (masters-thesis-roboflow-model), tous sous licence CC BY 4.0.

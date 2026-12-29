@@ -2,8 +2,8 @@ import os
 import cv2, numpy as np
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "plate.npz")
-MIN_SIDE = 14                          # hauteur minimale d'une plaque (pixels) : en dessous, chiffres illisibles
-VW, VH = 64, 48                        # vignette examinée par le classifieur (plaque + petite marge)
+MIN_SIDE = 14                          
+VW, VH = 64, 48
 
 def _hog(V):
     V = V.astype(np.float32); n = len(V)
@@ -95,7 +95,6 @@ def feats(img, quads):
 
 _net = None
 def score(F):
-    """Probabilité « plaque ADR » de chaque zone."""
     global _net
     if _net is None:
         _net = np.load(MODEL)
