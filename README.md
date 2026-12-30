@@ -4,9 +4,33 @@ Le programme prend la photo d'un camion ou d'un wagon, cherche la plaque orange 
 
 Il trouve d'abord la plaque, la redresse, sépare les caractères puis les reconnaît. Pour la reconnaissance on compare trois modèles : SVM, Random Forest et un CNN.
 
-Installation :
+Installation (il faut Python 3.11 ou plus récent) :
+
+Récupérer le projet, puis l'ouvrir dans VS Code (Fichier > Ouvrir le dossier) :
+
+    git clone https://github.com/Leandre99/Projet4.git
+
+Ouvrir un terminal dans VS Code (Terminal > Nouveau terminal) et créer l'environnement virtuel :
+
+    python -m venv .venv
+
+L'activer sous Windows (PowerShell) :
+
+    .venv\Scripts\Activate.ps1
+
+Si PowerShell refuse à cause de l'exécution des scripts, taper d'abord cette ligne puis recommencer (elle ne vaut que pour ce terminal) :
+
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+L'activer sous Linux ou Mac :
+
+    source .venv/bin/activate
+
+Quand (.venv) s'affiche au début de la ligne, installer les bibliothèques :
 
     pip install -r requirements.txt
+
+Dans VS Code, faire aussi Ctrl+Shift+P, "Python: Select Interpreter", et choisir celui du dossier .venv. L'environnement doit être activé à chaque nouveau terminal. Pour en sortir, taper deactivate.
 
 Pour lire une plaque :
 

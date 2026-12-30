@@ -1,6 +1,6 @@
 numpy
 opencv-python
-scikit-learn
+scikit-learn==1.9.0
 scikit-image
 pillow
 matplotlib
